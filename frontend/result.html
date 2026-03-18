@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AptitudeIQ — Your Results</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #09090f; --surface: #111118; --surface2: #1a1a24; --border: #2a2a38;
+      --accent: #6c63ff; --accent2: #ff6b9d; --accent3: #00d4aa;
+      --text: #f0f0f8; --text-muted: #7878a0;
+      --danger: #ff4466; --success: #00d4aa; --warning: #ffb344;
+      --card-shadow: 0 24px 64px rgba(0,0,0,0.6);
+    }
+    [data-theme="light"] {
+      --bg: #f0f0f8; --surface: #ffffff; --surface2: #e8e8f4; --border: #d0d0e4;
+      --text: #0a0a18; --text-muted: #6060a0; --card-shadow: 0 24px 64px rgba(0,0,0,0.1);
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text);
+      min-height: 100vh; overflow-x: hidden; transition: background 0.3s;
+    }
+    .bg-grid {
+      position: fixed; inset: 0; z-index: 0;
+      background-image: linear-gradient(rgba(108,99,255,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(108,99,255,0.03) 1px, transparent 1px);
+      background-size: 60px 60px; pointer-events: none;
+    }
+    .bg-orb {
+      position: fixed; border-radius: 50%; filter: blur(80px); pointer-events: none; z-index: 0;
+    }
+    .orb1 { width: 500px; height: 500px; background: rgba(108,99,255,0.1); top: -100px; left: -100px; }
+    .orb2 { width: 400px; height: 400px; background: rgba(0,212,170,0.07); bottom: -100px; right: -80px; }
+
+    header {
+      position: relative; z-index: 10; padding: 16px 40px;
+      display: flex; justify-content: space-between; align-items: center;
+      border-bottom: 1px solid var(--border); backdrop-filter: blur(20px);
+    }
+    .logo { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.3rem;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .theme-btn {
+      width: 38px; height: 38px; border-radius: 10px; background: var(--surface2);
+      border: 1px solid var(--border); color: var(--text-muted); cursor: pointer;
+      display: flex; align-items: center; justify-content: center; font-size: 1rem; transition: all 0.2s;
+    }
+    .theme-btn:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+    main { position: relative; z-index: 1; max-width: 800px; margin: 0 auto; padding: 48px 20px 60px; }
+
+    /* ===== HERO RESULT ===== */
+    .result-hero {
+      text-align: center; margin-bottom: 40px;
+      animation: fadeUp 0.6s ease both;
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .trophy { font-size: 4rem; margin-bottom: 16px; display: block; animation: bounceIn 0.8s cubic-bezier(0.68,-0.55,0.27,1.55) both 0.2s; }
+    @keyframes bounceIn {
+      from { opacity: 0; transform: scale(0.3); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    .result-name { font-family: 'Syne', sans-serif; font-size: 1rem; font-weight: 600; color: var(--text-muted); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 6px; }
+    .perf-msg {
+      font-family: 'Syne', sans-serif; font-size: 2.4rem; font-weight: 800;
+      margin-bottom: 8px; letter-spacing: -1px;
+    }
+    .perf-sub { color: var(--text-muted); font-size: 0.95rem; }
+
+    /* ===== SCORE CARDS ===== */
+    .score-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px;
+      margin-bottom: 32px; animation: fadeUp 0.6s ease both 0.15s;
+    }
+    .score-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; padding: 24px 16px; text-align: center;
+      box-shadow: var(--card-shadow);
+      transition: transform 0.2s;
+    }
+    .score-card:hover { transform: translateY(-4px); }
+    .score-card-icon { font-size: 1.6rem; margin-bottom: 8px; }
+    .score-card-value {
+      font-family: 'Syne', sans-serif; font-size: 2rem; font-weight: 800;
+      margin-bottom: 4px;
+    }
+    .score-card-label { font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
+    .score-card.primary .score-card-value { background: linear-gradient(135deg, var(--accent), var(--accent2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .score-card.success .score-card-value { color: var(--success); }
+    .score-card.warning .score-card-value { color: var(--warning); }
+    .score-card.info .score-card-value { color: var(--accent3); }
+
+    /* ===== PROGRESS BAR ===== */
+    .perf-bar-wrap {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; padding: 28px 32px; margin-bottom: 32px;
+      animation: fadeUp 0.6s ease both 0.25s;
+    }
+    .perf-bar-label { display: flex; justify-content: space-between; font-size: 0.85rem; color: var(--text-muted); margin-bottom: 12px; }
+    .perf-bar-track { height: 12px; background: var(--surface2); border-radius: 6px; overflow: hidden; }
+    .perf-bar-fill {
+      height: 100%; border-radius: 6px;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      width: 0%; transition: width 1.2s cubic-bezier(0.4,0,0.2,1) 0.5s;
+    }
+    .perf-milestones { display: flex; justify-content: space-between; font-size: 0.72rem; color: var(--text-muted); margin-top: 8px; }
+
+    /* ===== ACTION BUTTONS ===== */
+    .action-row {
+      display: flex; gap: 12px; margin-bottom: 40px; flex-wrap: wrap;
+      animation: fadeUp 0.6s ease both 0.35s;
+    }
+    .action-btn {
+      flex: 1; min-width: 140px; padding: 14px 20px; border-radius: 12px;
+      font-family: 'DM Sans', sans-serif; font-size: 0.9rem; font-weight: 600;
+      cursor: pointer; transition: all 0.25s; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text); display: flex; align-items: center; justify-content: center; gap: 8px;
+      text-decoration: none;
+    }
+    .action-btn:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-2px); }
+    .action-btn.primary {
+      background: linear-gradient(135deg, var(--accent), #8b5cf6);
+      border-color: transparent; color: #fff;
+    }
+    .action-btn.primary:hover { box-shadow: 0 8px 32px rgba(108,99,255,0.4); color: #fff; }
+
+    /* ===== REVIEW SECTION ===== */
+    .review-header {
+      font-family: 'Syne', sans-serif; font-size: 1.3rem; font-weight: 700;
+      margin-bottom: 20px; display: flex; align-items: center; gap: 10px;
+      animation: fadeUp 0.6s ease both 0.4s;
+    }
+    .review-item {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; padding: 24px; margin-bottom: 16px;
+      animation: fadeUp 0.4s ease both;
+      transition: box-shadow 0.2s;
+    }
+    .review-item:hover { box-shadow: 0 8px 32px rgba(0,0,0,0.3); }
+    .review-item.correct-item { border-left: 3px solid var(--success); }
+    .review-item.wrong-item { border-left: 3px solid var(--danger); }
+    .review-item.skipped-item { border-left: 3px solid var(--warning); }
+    .review-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 16px; }
+    .review-q-num {
+      font-size: 0.72rem; font-weight: 700; letter-spacing: 1px; text-transform: uppercase;
+      padding: 3px 10px; border-radius: 8px; flex-shrink: 0;
+    }
+    .correct-item .review-q-num { background: rgba(0,212,170,0.12); color: var(--success); }
+    .wrong-item .review-q-num { background: rgba(255,68,102,0.12); color: var(--danger); }
+    .skipped-item .review-q-num { background: rgba(255,179,68,0.12); color: var(--warning); }
+    .result-badge {
+      font-size: 0.75rem; font-weight: 600; padding: 3px 10px; border-radius: 8px;
+    }
+    .badge-correct { background: rgba(0,212,170,0.12); color: var(--success); }
+    .badge-wrong { background: rgba(255,68,102,0.12); color: var(--danger); }
+    .badge-skip { background: rgba(255,179,68,0.12); color: var(--warning); }
+    .review-question { font-size: 0.95rem; font-weight: 500; line-height: 1.6; margin-bottom: 14px; }
+    .review-options { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .review-opt {
+      padding: 10px 14px; border-radius: 10px; font-size: 0.85rem;
+      border: 1px solid var(--border); background: var(--surface2);
+      display: flex; align-items: center; gap: 10px;
+    }
+    .review-opt.correct-opt { background: rgba(0,212,170,0.1); border-color: var(--success); color: var(--success); }
+    .review-opt.wrong-opt { background: rgba(255,68,102,0.1); border-color: var(--danger); color: var(--danger); }
+    .opt-mark { font-size: 0.9rem; }
+    .review-explanation {
+      margin-top: 12px; padding: 12px 16px; border-radius: 10px;
+      background: rgba(108,99,255,0.08); border: 1px solid rgba(108,99,255,0.15);
+      font-size: 0.83rem; color: var(--text-muted); line-height: 1.6;
+    }
+    .review-explanation strong { color: var(--accent); }
+
+    /* ===== CONFETTI ===== */
+    .confetti-piece {
+      position: fixed; width: 8px; height: 8px; border-radius: 2px;
+      animation: confettiFall 3s ease-in forwards;
+      z-index: 500; pointer-events: none;
+    }
+    @keyframes confettiFall {
+      0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+    }
+
+    @media (max-width: 640px) {
+      .score-grid { grid-template-columns: repeat(2, 1fr); }
+      .review-options { grid-template-columns: 1fr; }
+      header { padding: 14px 20px; }
+      main { padding: 32px 16px 48px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-grid"></div>
+  <div class="bg-orb orb1"></div>
+  <div class="bg-orb orb2"></div>
+
+  <header>
+    <div class="logo">AptitudeIQ</div>
+    <button class="theme-btn" id="themeBtn">🌙</button>
+  </header>
+
+  <main>
+    <!-- Hero -->
+    <div class="result-hero">
+      <span class="trophy" id="trophyEmoji">🏆</span>
+      <div class="result-name" id="resultName">—</div>
+      <div class="perf-msg" id="perfMsg">Loading...</div>
+      <div class="perf-sub" id="perfSub">—</div>
+    </div>
+
+    <!-- Score Cards -->
+    <div class="score-grid">
+      <div class="score-card primary">
+        <div class="score-card-icon">📊</div>
+        <div class="score-card-value" id="scoreVal">—</div>
+        <div class="score-card-label">Score</div>
+      </div>
+      <div class="score-card success">
+        <div class="score-card-icon">✅</div>
+        <div class="score-card-value" id="correctVal">—</div>
+        <div class="score-card-label">Correct</div>
+      </div>
+      <div class="score-card warning">
+        <div class="score-card-icon">❌</div>
+        <div class="score-card-value" id="wrongVal">—</div>
+        <div class="score-card-label">Wrong</div>
+      </div>
+      <div class="score-card info">
+        <div class="score-card-icon">🏅</div>
+        <div class="score-card-value" id="rankVal">—</div>
+        <div class="score-card-label">Your Rank</div>
+      </div>
+    </div>
+
+    <!-- Performance Bar -->
+    <div class="perf-bar-wrap">
+      <div class="perf-bar-label">
+        <span>Performance</span>
+        <span id="percentVal">0%</span>
+      </div>
+      <div class="perf-bar-track">
+        <div class="perf-bar-fill" id="perfBarFill"></div>
+      </div>
+      <div class="perf-milestones">
+        <span>0%</span><span>Poor</span><span>Average</span><span>Good</span><span>Excellent</span>
+      </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="action-row">
+      <a href="leaderboard.html" class="action-btn primary">🏆 Leaderboard</a>
+      <button class="action-btn" onclick="restartQuiz()">🔄 Restart Quiz</button>
+      <a href="index.html" class="action-btn">🏠 Home</a>
+    </div>
+
+    <!-- Answer Review -->
+    <div class="review-header">📝 Answer Review</div>
+    <div id="reviewContainer"></div>
+  </main>
+
+  <script src="questions.js"></script>
+  <script src="api.js"></script>
+  <script>
+    // ===== THEME =====
+    const t = localStorage.getItem('iq_theme') || 'dark';
+    document.documentElement.setAttribute('data-theme', t);
+    document.getElementById('themeBtn').textContent = t === 'dark' ? '☀️' : '🌙';
+    document.getElementById('themeBtn').addEventListener('click', () => {
+      const cur  = document.documentElement.getAttribute('data-theme');
+      const next = cur === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      localStorage.setItem('iq_theme', next);
+      document.getElementById('themeBtn').textContent = next === 'dark' ? '☀️' : '🌙';
+    });
+
+    // ===== INIT — fetch result from MySQL via API =====
+    async function init() {
+      // Primary source: attempt_id stored after submission
+      const attemptId = localStorage.getItem('iq_attempt_id');
+      // Fallback: cached result in localStorage
+      const cached    = localStorage.getItem('iq_result');
+
+      if (!attemptId && !cached) {
+        window.location.href = 'index.html';
+        return;
+      }
+
+      let result = null;
+
+      if (attemptId) {
+        try {
+          // ── Fetch full result from MySQL ──
+          const data = await API.getResult(parseInt(attemptId));
+          if (data.success) {
+            // Normalise DB shape → same shape used by renderReview
+            result = {
+              attempt_id:  data.result.attempt_id,
+              name:        data.result.name,
+              roll:        data.result.roll_number,
+              score:       data.result.score,
+              total:       data.result.total,
+              percentage:  data.result.percentage,
+              rank:        data.result.rank,
+              review:      data.result.answers.map(a => ({
+                qIdx:      a.question_index,
+                userAns:   a.selected_option,   // null if skipped
+                correct:   a.correct_option,
+                isCorrect: !!a.is_correct
+              }))
+            };
+          }
+        } catch (e) {
+          console.warn('[result.html] API fetch failed, falling back to cache', e);
+        }
+      }
+
+      // Fallback to cached localStorage result if API unavailable
+      if (!result && cached) {
+        result = JSON.parse(cached);
+      }
+
+      if (!result) { window.location.href = 'index.html'; return; }
+
+      // ── Render ──
+      const pct = result.percentage;
+      let emoji, msg, sub, msgColor;
+      if (pct >= 80) { emoji = '🏆'; msg = 'Excellent!';    sub = 'Outstanding — you are in the top tier!';             msgColor = 'var(--success)'; }
+      else if (pct >= 60) { emoji = '👏'; msg = 'Good Job!'; sub = 'Solid work — keep pushing to reach excellence!';    msgColor = 'var(--accent3)'; }
+      else if (pct >= 40) { emoji = '📚'; msg = 'Average';   sub = 'Room for improvement — review your weak areas!';    msgColor = 'var(--warning)'; }
+      else                { emoji = '💪'; msg = 'Keep Trying!'; sub = 'Practice more — you\'ll do better next time!';   msgColor = 'var(--danger)'; }
+
+      document.getElementById('trophyEmoji').textContent = emoji;
+      document.getElementById('resultName').textContent  = `${result.name} · ${result.roll}`;
+      document.getElementById('perfMsg').textContent     = msg;
+      document.getElementById('perfMsg').style.color     = msgColor;
+      document.getElementById('perfSub').textContent     = sub;
+
+      // Score cards
+      document.getElementById('scoreVal').textContent   = `${result.score}/25`;
+      const correct = result.review.filter(r => r.isCorrect).length;
+      const wrong   = result.review.filter(r => r.userAns !== null && !r.isCorrect).length;
+      document.getElementById('correctVal').textContent = correct;
+      document.getElementById('wrongVal').textContent   = wrong;
+      document.getElementById('rankVal').textContent    = result.rank ? `#${result.rank}` : '—';
+
+      // Progress bar
+      document.getElementById('percentVal').textContent = `${pct}%`;
+      setTimeout(() => { document.getElementById('perfBarFill').style.width = `${pct}%`; }, 100);
+
+      if (pct >= 60) launchConfetti();
+      renderReview(result.review);
+    }
+
+    // ===== RENDER ANSWER REVIEW =====
+    function renderReview(review) {
+      const container = document.getElementById('reviewContainer');
+      const labels    = ['A', 'B', 'C', 'D'];
+
+      review.forEach((r, i) => {
+        const q        = QUESTIONS[r.qIdx !== undefined ? r.qIdx : i];
+        const isSkipped = r.userAns === null || r.userAns === undefined;
+        const itemClass  = isSkipped ? 'skipped-item' : r.isCorrect ? 'correct-item' : 'wrong-item';
+        const badgeClass = isSkipped ? 'badge-skip'   : r.isCorrect ? 'badge-correct' : 'badge-wrong';
+        const badgeText  = isSkipped ? '⏭ Skipped'   : r.isCorrect ? '✅ Correct'    : '❌ Wrong';
+
+        const div = document.createElement('div');
+        div.className = `review-item ${itemClass}`;
+        div.style.animationDelay = `${i * 0.03}s`;
+
+        const optsHTML = q.options.map((opt, oi) => {
+          let cls = '';
+          if (oi === q.correct)                     cls = 'correct-opt';
+          else if (oi === r.userAns && !r.isCorrect) cls = 'wrong-opt';
+          const icon = oi === q.correct ? '✓' : (oi === r.userAns && !r.isCorrect ? '✗' : '');
+          return `<div class="review-opt ${cls}"><span class="opt-mark">${icon || labels[oi]}</span>${opt}</div>`;
+        }).join('');
+
+        div.innerHTML = `
+          <div class="review-top">
+            <span class="review-q-num">Q${i+1} · ${q.category}</span>
+            <span class="result-badge ${badgeClass}">${badgeText}</span>
+          </div>
+          <div class="review-question">${q.question}</div>
+          <div class="review-options">${optsHTML}</div>
+          <div class="review-explanation"><strong>💡 Explanation:</strong> ${q.explanation}</div>
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    // ===== RESTART =====
+    function restartQuiz() {
+      if (confirm('Restart the quiz? Your current result is already saved in the database.')) {
+        localStorage.removeItem('iq_quiz_state');
+        localStorage.removeItem('iq_result');
+        localStorage.removeItem('iq_attempt_id');
+        const u = JSON.parse(localStorage.getItem('iq_user') || '{}');
+        u.startTime = Date.now();
+        localStorage.setItem('iq_user', JSON.stringify(u));
+        window.location.href = 'quiz.html';
+      }
+    }
+
+    // ===== CONFETTI =====
+    function launchConfetti() {
+      const colors = ['#6c63ff','#ff6b9d','#00d4aa','#ffb344','#fff'];
+      for (let i = 0; i < 60; i++) {
+        setTimeout(() => {
+          const el = document.createElement('div');
+          el.className = 'confetti-piece';
+          el.style.left = `${Math.random() * 100}vw`;
+          el.style.background = colors[Math.floor(Math.random() * colors.length)];
+          el.style.animationDuration = `${2 + Math.random() * 2}s`;
+          el.style.animationDelay    = `${Math.random()}s`;
+          document.body.appendChild(el);
+          setTimeout(() => el.remove(), 4000);
+        }, i * 30);
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>

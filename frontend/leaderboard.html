@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AptitudeIQ — Leaderboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #09090f; --surface: #111118; --surface2: #1a1a24; --border: #2a2a38;
+      --accent: #6c63ff; --accent2: #ff6b9d; --accent3: #00d4aa;
+      --text: #f0f0f8; --text-muted: #7878a0;
+      --danger: #ff4466; --success: #00d4aa; --warning: #ffb344;
+      --gold: #ffd700; --silver: #c0c0c0; --bronze: #cd7f32;
+      --card-shadow: 0 24px 64px rgba(0,0,0,0.6);
+    }
+    [data-theme="light"] {
+      --bg: #f0f0f8; --surface: #ffffff; --surface2: #e8e8f4; --border: #d0d0e4;
+      --text: #0a0a18; --text-muted: #6060a0; --card-shadow: 0 16px 48px rgba(0,0,0,0.1);
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text);
+      min-height: 100vh; overflow-x: hidden; transition: background 0.3s;
+    }
+    .bg-grid {
+      position: fixed; inset: 0; z-index: 0;
+      background-image: linear-gradient(rgba(108,99,255,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(108,99,255,0.03) 1px, transparent 1px);
+      background-size: 60px 60px; pointer-events: none;
+    }
+    .orb {
+      position: fixed; border-radius: 50%; filter: blur(80px); pointer-events: none; z-index: 0;
+    }
+    .orb1 { width: 500px; height: 500px; background: rgba(108,99,255,0.09); top: -100px; right: -100px; }
+    .orb2 { width: 350px; height: 350px; background: rgba(255,215,0,0.06); bottom: 0; left: -50px; }
+
+    /* ===== HEADER ===== */
+    header {
+      position: relative; z-index: 10; padding: 16px 40px;
+      display: flex; justify-content: space-between; align-items: center;
+      border-bottom: 1px solid var(--border); backdrop-filter: blur(20px);
+    }
+    .logo { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.3rem;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .header-right { display: flex; gap: 12px; align-items: center; }
+    .nav-link {
+      padding: 8px 18px; border-radius: 10px; font-size: 0.85rem; font-weight: 600;
+      border: 1px solid var(--border); background: var(--surface2);
+      color: var(--text-muted); text-decoration: none; transition: all 0.2s;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .nav-link:hover { border-color: var(--accent); color: var(--accent); }
+    .theme-btn {
+      width: 38px; height: 38px; border-radius: 10px; background: var(--surface2);
+      border: 1px solid var(--border); color: var(--text-muted); cursor: pointer;
+      display: flex; align-items: center; justify-content: center; font-size: 1rem; transition: all 0.2s;
+    }
+    .theme-btn:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+    /* ===== MAIN ===== */
+    main { position: relative; z-index: 1; max-width: 920px; margin: 0 auto; padding: 48px 20px 60px; }
+
+    /* ===== PAGE HEADER ===== */
+    .page-header {
+      text-align: center; margin-bottom: 48px;
+      animation: fadeUp 0.5s ease both;
+    }
+    @keyframes fadeUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+    .page-trophy { font-size: 3rem; margin-bottom: 12px; display: block; }
+    .page-title {
+      font-family: 'Syne', sans-serif; font-size: 2.4rem; font-weight: 800;
+      letter-spacing: -1px; margin-bottom: 8px;
+      background: linear-gradient(135deg, var(--gold), var(--accent2));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .page-sub { color: var(--text-muted); font-size: 0.95rem; }
+
+    /* ===== STATS ROW ===== */
+    .stats-row {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px;
+      margin-bottom: 32px; animation: fadeUp 0.5s ease both 0.1s;
+    }
+    .stat-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 20px; text-align: center;
+    }
+    .stat-icon { font-size: 1.4rem; margin-bottom: 6px; }
+    .stat-val {
+      font-family: 'Syne', sans-serif; font-size: 1.6rem; font-weight: 800;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      margin-bottom: 2px;
+    }
+    .stat-lbl { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-muted); }
+
+    /* ===== PODIUM ===== */
+    .podium-section {
+      margin-bottom: 40px; animation: fadeUp 0.5s ease both 0.2s;
+    }
+    .podium-title { font-family: 'Syne', sans-serif; font-size: 0.8rem; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--text-muted); margin-bottom: 20px; text-align: center; }
+    .podium { display: flex; justify-content: center; align-items: flex-end; gap: 16px; }
+    .podium-item {
+      flex: 1; max-width: 220px; text-align: center;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; padding: 20px 16px;
+      position: relative; overflow: hidden; transition: transform 0.2s;
+    }
+    .podium-item:hover { transform: translateY(-4px); }
+    .podium-item::before { content: ''; position: absolute; inset: 0; opacity: 0.05; }
+    .podium-item.rank1::before { background: var(--gold); }
+    .podium-item.rank2::before { background: var(--silver); }
+    .podium-item.rank3::before { background: var(--bronze); }
+    .podium-item.rank1 { border-color: rgba(255,215,0,0.3); }
+    .podium-item.rank2 { border-color: rgba(192,192,192,0.2); }
+    .podium-item.rank3 { border-color: rgba(205,127,50,0.2); }
+    .podium-medal { font-size: 2rem; margin-bottom: 8px; }
+    .podium-name { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.95rem; margin-bottom: 4px; }
+    .podium-roll { font-size: 0.75rem; color: var(--text-muted); margin-bottom: 10px; }
+    .podium-score {
+      font-family: 'Syne', sans-serif; font-size: 1.6rem; font-weight: 800;
+    }
+    .rank1 .podium-score { color: var(--gold); }
+    .rank2 .podium-score { color: var(--silver); }
+    .rank3 .podium-score { color: var(--bronze); }
+    .podium-pct { font-size: 0.75rem; color: var(--text-muted); }
+
+    /* ===== TABLE ===== */
+    .table-wrap {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 20px; overflow: hidden;
+      box-shadow: var(--card-shadow);
+      animation: fadeUp 0.5s ease both 0.3s;
+    }
+    .table-header {
+      padding: 20px 28px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .table-title { font-family: 'Syne', sans-serif; font-size: 1rem; font-weight: 700; }
+    .table-count { font-size: 0.8rem; color: var(--text-muted); }
+    table { width: 100%; border-collapse: collapse; }
+    thead tr { background: var(--surface2); }
+    th {
+      padding: 14px 20px; text-align: left;
+      font-size: 0.72rem; font-weight: 700; letter-spacing: 1px; text-transform: uppercase;
+      color: var(--text-muted); border-bottom: 1px solid var(--border);
+    }
+    td { padding: 16px 20px; border-bottom: 1px solid var(--border); font-size: 0.9rem; }
+    tr:last-child td { border-bottom: none; }
+    tbody tr { transition: background 0.15s; }
+    tbody tr:hover { background: rgba(108,99,255,0.04); }
+    tbody tr.current-user {
+      background: rgba(108,99,255,0.08);
+      outline: 1px solid rgba(108,99,255,0.25);
+      outline-offset: -1px;
+    }
+    tbody tr.current-user td:first-child { border-left: 3px solid var(--accent); }
+    .rank-badge {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 32px; height: 32px; border-radius: 10px;
+      font-family: 'Syne', sans-serif; font-weight: 800; font-size: 0.82rem;
+    }
+    .rank-badge.gold { background: rgba(255,215,0,0.15); color: var(--gold); }
+    .rank-badge.silver { background: rgba(192,192,192,0.12); color: var(--silver); }
+    .rank-badge.bronze { background: rgba(205,127,50,0.12); color: var(--bronze); }
+    .rank-badge.other { background: var(--surface2); color: var(--text-muted); }
+    .user-info { display: flex; flex-direction: column; }
+    .user-name { font-weight: 600; }
+    .user-roll { font-size: 0.75rem; color: var(--text-muted); }
+    .score-cell { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1rem; }
+    .pct-bar { display: flex; align-items: center; gap: 10px; }
+    .pct-track { flex: 1; height: 6px; background: var(--surface2); border-radius: 3px; overflow: hidden; max-width: 100px; }
+    .pct-fill { height: 100%; border-radius: 3px; background: linear-gradient(90deg, var(--accent), var(--accent2)); }
+    .pct-text { font-size: 0.8rem; color: var(--text-muted); width: 38px; text-align: right; }
+    .perf-chip {
+      font-size: 0.72rem; padding: 3px 10px; border-radius: 8px; font-weight: 600;
+    }
+    .chip-excellent { background: rgba(0,212,170,0.12); color: var(--success); }
+    .chip-good { background: rgba(108,99,255,0.12); color: var(--accent); }
+    .chip-average { background: rgba(255,179,68,0.12); color: var(--warning); }
+    .chip-poor { background: rgba(255,68,102,0.12); color: var(--danger); }
+    .you-tag {
+      font-size: 0.65rem; font-weight: 700; padding: 2px 6px; border-radius: 6px;
+      background: rgba(108,99,255,0.2); color: var(--accent); margin-left: 6px;
+      text-transform: uppercase; letter-spacing: 0.5px;
+    }
+
+    /* ===== EMPTY STATE ===== */
+    .empty-state {
+      text-align: center; padding: 80px 20px; color: var(--text-muted);
+    }
+    .empty-icon { font-size: 3rem; margin-bottom: 16px; }
+    .empty-title { font-family: 'Syne', sans-serif; font-size: 1.2rem; font-weight: 700; margin-bottom: 8px; color: var(--text); }
+
+    @media (max-width: 640px) {
+      .stats-row { grid-template-columns: repeat(2, 1fr); }
+      .podium { flex-direction: column; align-items: center; }
+      th, td { padding: 12px 14px; }
+      header { padding: 14px 20px; }
+      main { padding: 32px 16px 48px; }
+      .pct-bar .pct-track { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-grid"></div>
+  <div class="orb orb1"></div>
+  <div class="orb orb2"></div>
+
+  <header>
+    <div class="logo">AptitudeIQ</div>
+    <div class="header-right">
+      <a href="index.html" class="nav-link">🏠 Home</a>
+      <button class="theme-btn" id="themeBtn">🌙</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- Page Header -->
+    <div class="page-header">
+      <span class="page-trophy">🏆</span>
+      <h1 class="page-title">Leaderboard</h1>
+      <p class="page-sub">Live rankings — sorted by highest score</p>
+    </div>
+
+    <!-- Stats Row -->
+    <div class="stats-row" id="statsRow">
+      <div class="stat-card"><div class="stat-icon">👥</div><div class="stat-val" id="statParticipants">0</div><div class="stat-lbl">Participants</div></div>
+      <div class="stat-card"><div class="stat-icon">⭐</div><div class="stat-val" id="statTopScore">—</div><div class="stat-lbl">Top Score</div></div>
+      <div class="stat-card"><div class="stat-icon">📊</div><div class="stat-val" id="statAvgScore">—</div><div class="stat-lbl">Avg Score</div></div>
+      <div class="stat-card"><div class="stat-icon">🎯</div><div class="stat-val" id="statAvgPct">—</div><div class="stat-lbl">Avg Accuracy</div></div>
+    </div>
+
+    <!-- Podium (top 3) -->
+    <div class="podium-section" id="podiumSection" style="display:none">
+      <div class="podium-title">Top 3 Performers</div>
+      <div class="podium" id="podiumContainer"></div>
+    </div>
+
+    <!-- Table -->
+    <div class="table-wrap">
+      <div class="table-header">
+        <span class="table-title">All Participants</span>
+        <span class="table-count" id="tableCount">0 entries</span>
+      </div>
+      <div id="tableContainer">
+        <div class="empty-state">
+          <div class="empty-icon">📋</div>
+          <div class="empty-title">No participants yet</div>
+          <p>Be the first to complete the quiz!</p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="api.js"></script>
+  <script>
+    // ===== THEME =====
+    const t = localStorage.getItem('iq_theme') || 'dark';
+    document.documentElement.setAttribute('data-theme', t);
+    document.getElementById('themeBtn').textContent = t === 'dark' ? '☀️' : '🌙';
+    document.getElementById('themeBtn').addEventListener('click', () => {
+      const cur  = document.documentElement.getAttribute('data-theme');
+      const next = cur === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      localStorage.setItem('iq_theme', next);
+      document.getElementById('themeBtn').textContent = next === 'dark' ? '☀️' : '🌙';
+    });
+
+    // ===== INIT — fetch leaderboard from MySQL =====
+    async function init() {
+      // Show loading indicator
+      document.getElementById('tableContainer').innerHTML =
+        `<div style="text-align:center;padding:60px;color:var(--text-muted)">
+           <div style="font-size:2rem;margin-bottom:12px">⏳</div>
+           <div>Loading leaderboard from database...</div>
+         </div>`;
+
+      const currentUser = JSON.parse(localStorage.getItem('iq_user') || '{}');
+      const currentRoll = currentUser.roll || null;
+
+      try {
+        // ── Fetch from MySQL via API ──
+        const data = await API.getLeaderboard(currentRoll);
+
+        if (!data.success) {
+          showError('Failed to load leaderboard: ' + (data.message || 'Unknown error'));
+          return;
+        }
+
+        const sorted = data.leaderboard;  // already sorted by backend
+        const stats  = data.stats;
+
+        // Stats bar
+        document.getElementById('statParticipants').textContent = stats.total;
+        document.getElementById('statTopScore').textContent     = stats.total > 0 ? `${stats.topScore}/25` : '—';
+        document.getElementById('statAvgScore').textContent     = stats.total > 0 ? stats.avgScore : '—';
+        document.getElementById('statAvgPct').textContent       = stats.total > 0 ? `${stats.avgPct}%` : '—';
+
+        // Podium
+        if (sorted.length >= 1) {
+          document.getElementById('podiumSection').style.display = 'block';
+          buildPodium(sorted.slice(0, 3));
+        }
+
+        // Table
+        if (sorted.length > 0) {
+          buildTable(sorted, currentRoll);
+          document.getElementById('tableCount').textContent =
+            `${sorted.length} entr${sorted.length === 1 ? 'y' : 'ies'}`;
+        } else {
+          document.getElementById('tableContainer').innerHTML =
+            `<div class="empty-state">
+              <div class="empty-icon">📋</div>
+              <div class="empty-title">No participants yet</div>
+              <p>Be the first to complete the quiz!</p>
+            </div>`;
+        }
+
+      } catch (err) {
+        console.error('[leaderboard init]', err);
+        showError('Cannot reach server. Is the backend running on port 3000?');
+      }
+    }
+
+    function showError(msg) {
+      document.getElementById('tableContainer').innerHTML =
+        `<div style="text-align:center;padding:60px;color:var(--danger)">
+           <div style="font-size:2rem;margin-bottom:12px">⚠️</div>
+           <div>${msg}</div>
+         </div>`;
+    }
+
+    // ===== PODIUM =====
+    function buildPodium(top) {
+      const medals      = ['🥇', '🥈', '🥉'];
+      const rankClass   = ['rank1', 'rank2', 'rank3'];
+      // Classic podium order: 2nd | 1st | 3rd
+      const displayOrder = top.length === 1 ? [0] : top.length === 2 ? [1,0] : [1,0,2];
+
+      const container = document.getElementById('podiumContainer');
+      displayOrder.forEach((idx, di) => {
+        if (!top[idx]) return;
+        const e   = top[idx];
+        const div = document.createElement('div');
+        div.className    = `podium-item ${rankClass[idx]}`;
+        div.style.paddingTop = di === 1 ? '32px' : '20px';
+        div.innerHTML = `
+          <div class="podium-medal">${medals[idx]}</div>
+          <div class="podium-name">${e.name}</div>
+          <div class="podium-roll">${e.roll_number}</div>
+          <div class="podium-score">${e.score}</div>
+          <div class="podium-pct">${e.percentage}%</div>
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    // ===== TABLE =====
+    function buildTable(sorted, currentRoll) {
+      const rankClass = ['gold', 'silver', 'bronze'];
+
+      let html = `<table>
+        <thead><tr>
+          <th>Rank</th><th>Participant</th><th>Score</th><th>Accuracy</th><th>Performance</th>
+        </tr></thead><tbody>`;
+
+      sorted.forEach((e) => {
+        const rank  = Number(e.rank_position);
+        const isMe  = e.is_current;
+        const rc    = rank <= 3 ? rankClass[rank - 1] : 'other';
+        const pct   = parseFloat(e.percentage);
+
+        let perfClass, perfLabel;
+        if (pct >= 80)      { perfClass = 'chip-excellent'; perfLabel = '🏆 Excellent'; }
+        else if (pct >= 60) { perfClass = 'chip-good';      perfLabel = '👍 Good'; }
+        else if (pct >= 40) { perfClass = 'chip-average';   perfLabel = '📚 Average'; }
+        else                { perfClass = 'chip-poor';      perfLabel = '💪 Poor'; }
+
+        html += `<tr class="${isMe ? 'current-user' : ''}">
+          <td><span class="rank-badge ${rc}">${rank}</span></td>
+          <td>
+            <div class="user-info">
+              <span class="user-name">${e.name}${isMe ? '<span class="you-tag">You</span>' : ''}</span>
+              <span class="user-roll">${e.roll_number}</span>
+            </div>
+          </td>
+          <td><span class="score-cell">${e.score}<span style="font-size:0.75rem;font-weight:400;color:var(--text-muted)">/25</span></span></td>
+          <td>
+            <div class="pct-bar">
+              <div class="pct-track"><div class="pct-fill" style="width:${pct}%"></div></div>
+              <span class="pct-text">${pct}%</span>
+            </div>
+          </td>
+          <td><span class="perf-chip ${perfClass}">${perfLabel}</span></td>
+        </tr>`;
+      });
+
+      html += '</tbody></table>';
+      document.getElementById('tableContainer').innerHTML = html;
+
+      // Scroll current user into view
+      setTimeout(() => {
+        const cur = document.querySelector('tr.current-user');
+        if (cur) cur.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }, 300);
+    }
+
+    init();
+  </script>
+</body>
+</html>
